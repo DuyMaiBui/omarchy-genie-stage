@@ -9,6 +9,11 @@ layouts="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/workspace-layouts"
 
 read -r id name < <(hyprctl activeworkspace -j | jq -r '"\(.id) \(.monitor)"')
 [[ $id =~ ^[0-9]+$ ]] || exit 1
+# The name goes into Lua below, so only accept what a connector name looks like.
+if [[ ! $name =~ ^[A-Za-z0-9._-]+$ ]]; then
+  echo "layout-toggle: unexpected monitor name" >&2
+  exit 1
+fi
 description=$(hyprctl monitors -j | jq -r --arg name "$name" '.[] | select(.name == $name) | if (.description // "") == "" then .name else .description end')
 
 notify() {

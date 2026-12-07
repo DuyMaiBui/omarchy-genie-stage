@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
 import qs.Commons
+import qs.Commons as Commons
 
 // The thumbnail that follows the pointer while a stage is dragged out.
 PanelWindow {
@@ -32,7 +33,7 @@ PanelWindow {
     width: preview.implicitWidth
     height: preview.implicitHeight
     radius: Style.space(10)
-    color: Color.popups.background
+    color: Commons.Color.popups.background
     opacity: 0.85
 
     ScreencopyView {

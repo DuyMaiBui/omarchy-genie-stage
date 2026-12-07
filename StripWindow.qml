@@ -4,6 +4,7 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.Commons
+import "Lua.js" as Lua
 
 // Stage Manager: every workspace of this monitor is a stage, the strip lists the
 // ones not on screen. Window rules and hooks live in hypr/genie-stage.lua.
@@ -56,7 +57,7 @@ PanelWindow {
   // Deferred, so one measurement sends one value: two sends could arrive swapped.
   onReachChanged: Qt.callLater(strip.tellHyprland)
   function tellHyprland() {
-    strip.run("genie_stage_strip = genie_stage_strip or {} genie_stage_strip['" + strip.screen.name + "'] = " + strip.reach)
+    strip.run("genie_stage_strip = genie_stage_strip or {} genie_stage_strip[" + Lua.quote(strip.screen.name) + "] = " + Number(strip.reach))
   }
 
   // In case a button release is never reported.
@@ -120,7 +121,7 @@ PanelWindow {
     query.running = true
   }
 
-  function target(address) { return "window = 'address:0x" + address + "'" }
+  function target(address) { return "window = " + Lua.quote("address:0x" + address) }
   function propLua(addresses, name, value) {
     return addresses.map(a => "hl.dispatch(hl.dsp.window.set_prop({ prop = '" + name + "', value = '" + value
       + "', " + strip.target(a) + " })) ").join("")
@@ -140,8 +141,8 @@ PanelWindow {
   function slideLua(on) {
     var a = strip.slide
     if (!a || !a.enabled) return ""
-    return "hl.animation({ leaf = 'workspaces', enabled = " + on + ", speed = " + a.speed
-      + ", bezier = '" + a.bezier + "'" + (a.style ? ", style = '" + a.style + "'" : "") + " }) "
+    return "hl.animation({ leaf = 'workspaces', enabled = " + on + ", speed = " + Number(a.speed)
+      + ", bezier = " + Lua.quote(a.bezier) + (a.style ? ", style = " + Lua.quote(a.style) : "") + " }) "
   }
 
   // Keep the pointer where it is, whatever the user's own warp setting.

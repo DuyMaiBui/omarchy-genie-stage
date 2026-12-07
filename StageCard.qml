@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
 import qs.Commons
+import qs.Commons as Commons
 
 // One stage in the strip: its windows stacked, most recent in front.
 Item {
@@ -64,7 +65,7 @@ Item {
         ClippingRectangle {
           anchors.fill: parent
           radius: Style.space(10)
-          color: Color.popups.background
+          color: Commons.Color.popups.background
           // Rendered to a texture so the tilted edges stay smooth.
           layer.enabled: true
           layer.smooth: true
@@ -114,7 +115,7 @@ Item {
       : card.windows[0].title + (card.windows.length > 1 ? "  +" + (card.windows.length - 1) : "")
     elide: Text.ElideRight
     horizontalAlignment: Text.AlignHCenter
-    color: Color.bar.text
+    color: Commons.Color.bar.text
     font.family: Style.font.family
     font.pixelSize: Style.font.body
   }

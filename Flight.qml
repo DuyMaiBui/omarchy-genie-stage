@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs.Commons
+import qs.Commons as Commons
 
 // Click-through overlay for the hand-over between two stages. Each window of the
 // old stage is drawn back into the strip and each window of the new one pours
@@ -176,7 +177,7 @@ PanelWindow {
       property real radius: Style.space(10) + (Style.cornerRadius - Style.space(10)) * ghost.level
       property vector4d thumb: Qt.vector4d(ghost.thumb.x, ghost.thumb.y, ghost.thumb.width, ghost.thumb.height)
       property vector4d stage: Qt.vector4d(ghost.home.x, ghost.home.y, ghost.home.width, ghost.home.height)
-      property color backing: Color.popups.background
+      property color backing: Commons.Color.popups.background
 
       mesh: GridMesh { resolution: Qt.size(96, 24) }
       vertexShader: Qt.resolvedUrl("genie.vert.qsb")
@@ -192,7 +193,7 @@ PanelWindow {
       radius: Style.cornerRadius + 2
       color: "transparent"
       border.width: 2
-      border.color: Color.accent
+      border.color: Commons.Color.accent
       opacity: flight.flying ? Math.max(0, ghost.level * 6 - 5) : 0
     }
   }

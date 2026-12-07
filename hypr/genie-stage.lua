@@ -357,7 +357,8 @@ function genie_stage_set(name, on)
   end
 end
 
-local toggle = "'" .. genie_stage_dir .. "/bin/layout-toggle'"
+-- Quoted for the shell that runs the binding.
+local toggle = "'" .. (genie_stage_dir:gsub("'", "'\\''")) .. "/bin/layout-toggle'"
 o.rebind("SUPER + L", "Cycle workspace layout", toggle)
 o.rebind("SUPER + ALT + L", "Cycle workspace layout back", toggle .. " back")
 

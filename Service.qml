@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
+import "Lua.js" as Lua
 
 Item {
   id: root
@@ -15,7 +16,7 @@ Item {
   // runtime, so no configuration file of the user's is edited.
   function loadHyprland() {
     Quickshell.execDetached(["hyprctl", "eval",
-      "genie_stage_dir = [==[" + root.dir + "]==] dofile(genie_stage_dir .. '/hypr/genie-stage.lua')"])
+      "genie_stage_dir = " + Lua.quote(root.dir) + " dofile(genie_stage_dir .. '/hypr/genie-stage.lua')"])
   }
 
   Component.onCompleted: {
