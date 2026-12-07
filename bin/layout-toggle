@@ -1,0 +1,54 @@
+#!/bin/bash
+# SUPER+L cycle with Stage added: tiling -> scrolling -> floating -> stage.
+# The first three are Omarchy's per-workspace layouts and are left to its own
+# toggle; stage is the mode of a whole monitor.
+# Usage: layout-toggle [next|back|stage]   (stage = just turn it on or off)
+direction=${1:-next}
+state="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/genie-stage-monitors"
+layouts="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/workspace-layouts"
+
+read -r id name < <(hyprctl activeworkspace -j | jq -r '"\(.id) \(.monitor)"')
+[[ $id =~ ^[0-9]+$ ]] || exit 1
+description=$(hyprctl monitors -j | jq -r --arg name "$name" '.[] | select(.name == $name) | if (.description // "") == "" then .name else .description end')
+
+notify() {
+  local file="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/workspace-layout-notification" last new
+  [[ -r $file ]] && read -r last <"$file"
+  new=$(omarchy-notification-send -p -r "${last:-0}" -g 󱂬 "$1") && [[ $new =~ ^[0-9]+$ ]] && echo "$new" >"$file"
+}
+
+# Tiling for this workspace, saved the way Omarchy saves it.
+tile() {
+  local apply="o.workspace_mode({ workspace = \"$id\", mode = \"dwindle\" })"
+  hyprctl eval "$apply" >/dev/null || return 1
+  if [[ $(omarchy-hyprland-workspace-layout-default) == "dwindle" ]]; then
+    rm -f "$layouts/$id.lua"
+  else
+    mkdir -p "$layouts" && echo "$apply" >"$layouts/$id.lua"
+  fi
+  omarchy-shell -q omarchy.workspaces refresh
+  omarchy-shell -q omarchy.dock refresh
+}
+
+set_stage() { hyprctl eval "genie_stage_set(\"$name\", $1)" >/dev/null; }
+
+if grep -Fxq -- "$description" "$state" 2>/dev/null; then
+  set_stage false
+  case $direction in
+    next) tile; notify "Stage off: tiling" ;;
+    back) tile; exec omarchy-hyprland-workspace-layout-toggle back ;; # tiling -> floating
+    *) notify "Stage off" ;;
+  esac
+  exit
+fi
+
+current=$(omarchy-hyprland-workspace-layout-current)
+if [[ $direction == "stage" || $direction:$current == "next:floating" || $direction:$current == "back:dwindle" ]]; then
+  [[ $current == "floating" ]] && tile
+  set_stage true
+  notify "Stage on this monitor"
+elif [[ $direction == "back" ]]; then
+  exec omarchy-hyprland-workspace-layout-toggle back
+else
+  exec omarchy-hyprland-workspace-layout-toggle
+fi

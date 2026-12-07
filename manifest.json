@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.duymaibui.genie-stage",
+  "name": "Genie Stage",
+  "version": "1.0.0",
+  "author": "DuyMaiBui",
+  "description": "macOS-inspired stage layout: a strip of live, tilted window previews with a genie transition, floating multi-window stages and drag-to-new-stage.",
+  "kinds": ["service"],
+  "entryPoints": { "service": "Service.qml" }
+}
